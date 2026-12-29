@@ -1,10 +1,8 @@
-import { ownerId, sqlClient } from "@/services/memory";
+import { ownerId, sqlClient, sameOrigin } from "@/services/memory";
 // Fast burst protection. FastAPI reserves every actual provider call in Neon.
 const buckets = new Map<string, { until: number; count: number }>();
 export async function authorize(req: Request) {
-  const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) return 403;
-  if (req.headers.get("sec-fetch-site") === "cross-site") return 403;
+  if (!sameOrigin(req)) return 403;
   const id = await ownerId();
   if (!id) return 401;
   const now = Date.now();

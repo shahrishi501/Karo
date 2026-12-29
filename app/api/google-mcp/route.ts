@@ -1,5 +1,6 @@
-import { ownerId, sameOrigin, json } from "@/services/memory";
-import { z } from "zod";
+import { json } from "@/services/memory";
+import { googleRequest } from "@/lib/google-policy";
+import { authorize } from "@/services/intelligence";
 
 const hosts = {
   list_calendars: "calendar",
@@ -12,15 +13,15 @@ const hosts = {
   create_draft: "gmail",
   update_draft: "gmail",
 };
-const request = z.object({
-  name: z.enum(Object.keys(hosts) as (keyof typeof hosts)[]),
-  arguments: z.record(z.string(), z.unknown()),
-});
 export async function POST(req: Request) {
-  if (!sameOrigin(req) || !(await ownerId())) return json(null, 403);
+  const denied = await authorize(req);
+  if (denied) return json(null, denied);
+  const size = Number(req.headers.get("content-length"));
+  if (!Number.isSafeInteger(size) || size < 1 || size > 262144)
+    return json(null, 413);
   const token = req.headers.get("authorization");
   if (!token?.startsWith("Bearer ")) return json(null, 401);
-  const input = request.safeParse(await req.json().catch(() => null));
+  const input = googleRequest.safeParse(await req.json().catch(() => null));
   if (!input.success) return json(null, 400);
   const host = hosts[input.data.name];
   try {

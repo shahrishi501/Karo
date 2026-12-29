@@ -1,3 +1,4 @@
+import { sameOrigin } from "@/lib/request-policy";
 import { auth } from "@/lib/auth/server";
 import { agendas, database } from "@/services/database";
 import { and, eq } from "drizzle-orm";
@@ -32,6 +33,7 @@ export async function GET() {
   });
 }
 export async function PUT(request: Request) {
+  if (!sameOrigin(request)) return new Response(null, { status: 403 });
   const owner = (await auth?.getSession())?.data?.user?.id;
   if (!owner) return new Response(null, { status: 401 });
   const parsed = body.safeParse(await request.json().catch(() => null));

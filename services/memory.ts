@@ -9,14 +9,7 @@ export const privateHeaders = { "Cache-Control": "private, no-store" };
 export function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: privateHeaders });
 }
-export function sameOrigin(req: Request) {
-  const origin = req.headers.get("origin");
-  return (
-    !!origin &&
-    new URL(origin).host === req.headers.get("host") &&
-    req.headers.get("sec-fetch-site") !== "cross-site"
-  );
-}
+export { sameOrigin } from "@/lib/request-policy";
 export async function list(owner: string, search = false) {
   const sql = sqlClient();
   return (await sql`SELECT id,label,kind,value,updated_at::text AS version,extracted<>'' AS searchable, CASE WHEN ${search} THEN left(extracted,24000) ELSE '' END AS extracted FROM karigar_memory WHERE owner_id=${owner} ORDER BY updated_at DESC`) as (Memory & {

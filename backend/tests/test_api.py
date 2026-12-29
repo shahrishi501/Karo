@@ -140,3 +140,53 @@ async def test_actor(client, monkeypatch):
         "/chat", headers=HEADERS, json={"question": "My name is Jay", "records": []}
     )
     assert response.status_code == 200 and len(seen) == 1
+
+
+async def test_internal_routes_require_service_auth(client):
+    for route in app.routes:
+        for method in getattr(route, "methods", set()):
+            if method == "POST":
+                result = await client.post(route.path, json={})
+                assert result.status_code == 401
+    for path in (
+        "/chat",
+        "/voice-ticket",
+        "/memory/recall",
+        "/memory/extract",
+        "/space-draft",
+    ):
+        assert (await client.post(path, json={})).status_code == 401
+
+
+async def test_private_responses_are_not_cached(client):
+    response = await client.get("/health")
+    assert "no-store" in response.headers["cache-control"]
+    response = await client.post("/voice-ticket", headers=HEADERS, json={})
+    assert response.status_code == 503
+    assert "no-store" in response.headers["cache-control"]
+
+
+async def test_voice_tickets_are_short_lived_and_single_use(client, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from fastapi import HTTPException
+
+    from app import live
+
+    response = await client.post(
+        "/voice-ticket", headers=HEADERS | {"X-Actor": "test"}, json={}
+    )
+    key = response.json()["ticket"]
+    reserve = AsyncMock(side_effect=HTTPException(429, "test quota"))
+    monkeypatch.setattr(live, "reserve", reserve)
+    ws = AsyncMock()
+    ws.receive_text.return_value = key
+    await live.stream(ws)
+    ws.close.assert_awaited_with(4429)
+    await live.stream(ws)
+    ws.close.assert_awaited_with(1008)
+    reserve.assert_awaited_once()
+    live.tickets[key] = (0, "test", live.Settings())
+    await live.stream(ws)
+    ws.close.assert_awaited_with(1008)
+    reserve.assert_awaited_once()
