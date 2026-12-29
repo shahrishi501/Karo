@@ -15,6 +15,7 @@ class Booking(BaseModel):
 
 
 class PlanRequest(BaseModel):
+    period: str | None = Field(default=None, pattern=r"^20[0-9]{2}(-(0[1-9]|1[0-2]))?$")
     preferences: dict[str, str] = Field(default_factory=dict, max_length=6)
     text: str = Field(min_length=1, max_length=3000)
     day: date = Field(lt=date.max)
@@ -33,6 +34,7 @@ class Item(Booking):
 
 
 class Plan(BaseModel):
+    period: str | None = None
     items: list[Item]
     local: bool
 

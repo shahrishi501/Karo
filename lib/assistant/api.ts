@@ -1,7 +1,8 @@
+import { appFetch } from "@/lib/request";
 import type { Plan, RequestData } from "@/lib/assistant/types";
 
 export async function plan(data: RequestData): Promise<Plan> {
-  const res = await fetch("/api/assistant", {
+  const res = await appFetch("/api/assistant", {
     headers: { "Content-Type": "application/json" },
     method: "POST",
     body: JSON.stringify(data),
@@ -10,7 +11,9 @@ export async function plan(data: RequestData): Promise<Plan> {
     throw Error(
       res.status === 429
         ? "quota"
-        : "Planning service unavailable. Try again later.",
+        : res.status === 422 && data.period
+          ? "Genie couldn’t fill every checkpoint. Try generating the plan again."
+          : "Planning service unavailable. Try again later.",
     );
   return res.json();
 }

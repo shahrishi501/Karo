@@ -38,6 +38,7 @@ export function useAgenda() {
           const data = await readAgenda();
           if (!active) return;
           if (data.owner !== session.data.user.id) throw Error();
+          notify("");
           identify(session.data.user);
           revision.current = data.revision;
           set(data.tasks);
@@ -49,15 +50,24 @@ export function useAgenda() {
         if (active) notify("Agenda service unavailable. Reload to retry.");
       }
     }
-    void load();
+    const timeout = window.setTimeout(() => {
+      if (active) notify("Check your connection and retry.");
+    }, 20000);
+    void load().finally(() => window.clearTimeout(timeout));
     if (process.env.NODE_ENV === "production")
-      navigator.serviceWorker?.register("/sw.js").then(async () => {
-        if (!navigator.serviceWorker.controller) {
-          await navigator.serviceWorker.ready;
-          location.reload();
-        }
-      });
+      navigator.serviceWorker
+        ?.register("/sw.js")
+        .then(async () => {
+          if (!navigator.serviceWorker.controller) {
+            await navigator.serviceWorker.ready;
+            if (active) location.reload();
+          }
+        })
+        .catch(() => {
+          /* Online use still works without a service worker. */
+        });
     return () => {
+      window.clearTimeout(timeout);
       active = false;
     };
   }, []);
@@ -111,11 +121,16 @@ export function useAgenda() {
       });
       if (!result.items.length) throw Error();
       const list: Task[] = [];
-      for (const item of result.items)
-        list.push({
-          ...fit(item, [...tasks, ...list]),
-          id: crypto.randomUUID(),
-        });
+      for (const item of result.items) {
+        const slot = fit(item, [...tasks, ...list]);
+        if (result.period && !slot.day.startsWith(result.period)) {
+          report(
+            "A task would fall outside the requested period. Try a shorter plan.",
+          );
+          return;
+        }
+        list.push({ ...slot, id: crypto.randomUUID() });
+      }
       show(
         list.sort((a, b) => a.day.localeCompare(b.day) || a.start - b.start),
       );

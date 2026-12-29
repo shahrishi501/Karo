@@ -63,3 +63,24 @@ export const templates = [
       "Before my train on Friday evening, schedule time to check my ticket, pack a small bag and download an offline map.",
   },
 ];
+
+// Only expand explicit requests for a named starter. The examples remain editable.
+export function quickTemplate(text: string) {
+  const q = text.toLowerCase().replace(/[-‑–]/g, " ").trim();
+  if (
+    /\b(?:don['’]t|do not|never|delete|remember|forget|explain|what is|remind)\b/.test(
+      q,
+    )
+  )
+    return;
+  return templates.find((t) => {
+    const title = t.title.toLowerCase().replace(/-/g, " ");
+    return (
+      q === title ||
+      (q.includes(title) &&
+        /\b(?:template|use|apply|start|generate|make|build|create|plan)\b/.test(
+          q,
+        ))
+    );
+  });
+}

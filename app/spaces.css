@@ -365,7 +365,65 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.googleTools {border:1px solid var(--line);border-radius:16px;padding:4px}
-.googleTools summary {cursor:pointer;color:var(--accent);font-weight:600}
-.googleTools fieldset {border:none;display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr);padding:12px}
-.googleTools [role=status]:not(:empty){padding:12px}
+.googleTools {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 4px;
+}
+.googleTools summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.googleTools fieldset {
+  border: none;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px;
+}
+.googleTools [role="status"]:not(:empty) {
+  padding: 12px;
+}
+.sp .budgetSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--pane);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 0;
+}
+.budgetSummary div {
+  flex: 1 0 72px;
+  min-width: 0;
+}
+.budgetSummary dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.budgetSummary dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.budgetSummary div:last-child {
+  color: var(--accent);
+}
+.sp .dashboardWidget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 12px 0 20px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  scroll-margin: 12px 0 calc(var(--tabs) + 18px);
+}
+.dashboardWidget .spLine {
+  flex-wrap: wrap;
+}
+.dashboardWidget .spForm {
+  gap: 10px;
+}

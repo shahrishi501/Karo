@@ -1,3 +1,4 @@
+import { appFetch } from "@/lib/request";
 import { LoadingRows } from "@/components/LoadingRows";
 import GoogleTools from "./GoogleTools";
 import { useEffect, useRef, useState } from "react";
@@ -23,6 +24,7 @@ import {
   suggest,
   uid,
   type Space,
+  totals,
   type Block,
   type Entry,
 } from "@/lib/templates/model";
@@ -52,9 +54,7 @@ function summary(b: Block) {
     case "Numerical Tracker":
       return rows[0].value.toLocaleString();
     case "Transaction Tracker":
-      return (
-        "Net " + rows.reduce((sum, r) => sum + r.value, 0).toLocaleString()
-      );
+      return "Balance " + totals(rows).balance.toLocaleString("en-IN");
     case "Time Tracker":
       return rows.reduce((sum, r) => sum + r.value, 0) + " min";
     case "Countdown":
@@ -93,6 +93,7 @@ export function Spaces({
     [ready, load] = useState(false),
     [error, report] = useState(""),
     [saving, busy] = useState(false);
+  const [expanded, expand] = useState("");
   const revision = useRef(0),
     queue = useRef(Promise.resolve()),
     locked = useRef(false);
@@ -115,7 +116,7 @@ export function Spaces({
     wait(true);
     explain("");
     try {
-      const r = await fetch("/api/templates/draft", {
+      const r = await appFetch("/api/templates/draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
@@ -154,13 +155,18 @@ export function Spaces({
   const weekend = [0, 6].includes(new Date(a.day + "T12:00").getDay()) ? 1 : 0;
   useEffect(() => {
     let live = true;
-    fetch("/api/templates", { cache: "no-store" })
+    appFetch("/api/templates", { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw Error();
         const data = await r.json();
         if (data.owner !== owner) throw Error();
         if (live) {
-          store(spaces.parse(data.entries));
+          const loaded = spaces.parse(data.entries);
+          store(loaded);
+          const widget = new URLSearchParams(location.search).get("widget");
+          if (widget) expand(widget);
+          const target = new URLSearchParams(location.search).get("space");
+          if (target && loaded.some((x) => x.id === target)) select(target);
           revision.current = data.revision;
           load(true);
         }
@@ -182,7 +188,7 @@ export function Spaces({
     const job = queue.current
       .then(async () => {
         if (locked.current) return;
-        const r = await fetch("/api/templates", {
+        const r = await appFetch("/api/templates", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ owner, entries, revision: revision.current }),
@@ -291,9 +297,19 @@ export function Spaces({
       },
     ]);
   }
+  const selected = pins.find((p) => p.y.id === expanded);
+  useEffect(() => {
+    if (!active && expanded && ready)
+      document
+        .getElementById("dashboard-widget")
+        ?.scrollIntoView({ block: "nearest" });
+  }, [expanded, active, ready]);
   const status = error ? (
     <p role="alert">
       {error}
+      {(!ready || locked.current) && (
+        <button onClick={() => location.reload()}>Reload Spaces</button>
+      )}
       {ready && !locked.current && (
         <button onClick={() => save(list)}>Retry save</button>
       )}
@@ -383,7 +399,14 @@ export function Spaces({
                       </button>
                     </>
                   ) : (
-                    <button onClick={() => launch(x, y.id)}>
+                    <button
+                      aria-expanded={expanded === y.id}
+                      onClick={() =>
+                        y.kind === "Timer"
+                          ? launch(x, y.id)
+                          : expand(expanded === y.id ? "" : y.id)
+                      }
+                    >
                       <small>{x.name}</small>
                       <strong>{y.kind}</strong>
                       {y.kind === "Timer"
@@ -400,6 +423,26 @@ export function Spaces({
                 </div>
               ))}
             </div>
+            {selected && !arrange && selected.y.kind !== "Timer" && (
+              <section
+                id="dashboard-widget"
+                className="dashboardWidget"
+                data-color={selected.x.accent}
+              >
+                <div className="spLine">
+                  <strong className="spGrow">{selected.x.name}</strong>
+                  <button onClick={() => launch(selected.x, selected.y.id)}>
+                    Open Space
+                  </button>
+                  <button onClick={() => expand("")}>Close</button>
+                </div>
+                <Entries
+                  key={selected.y.id}
+                  block={selected.y}
+                  change={(items) => patch({ ...selected.y, items })}
+                />
+              </section>
+            )}
           </>
         )}
       </div>

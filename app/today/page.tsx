@@ -1,8 +1,16 @@
 "use client";
 import { useSpacesView } from "@/components/AppNav";
+import { BudgetSummary } from "@/app/chat/components/BudgetSummary";
+import { SpaceCard } from "@/app/chat/components/SpaceCard";
+import {
+  budgetSummaryRequest,
+  dashboardDraft,
+  type Space,
+} from "@/lib/templates/model";
 import { Spaces } from "./Spaces";
 import Link from "next/link";
 import {
+  Wallet,
   BookUser,
   BookOpen,
   Timer,
@@ -15,7 +23,7 @@ import {
 } from "lucide-react";
 import { MemoryRow } from "@/app/memory/components/MemoryRow";
 import { Account } from "@/app/today/components/Account";
-import { templates } from "@/constants/templates";
+import { templates, quickTemplate } from "@/constants/templates";
 import { starters } from "@/constants/setup";
 import { useState, useEffect } from "react";
 import {
@@ -45,6 +53,8 @@ import AILoader from "@/components/smoothui/ai-loader";
 import { useBrief } from "@/app/today/hooks/useBrief";
 export default function Today() {
   const a = useAgenda();
+  const [balances, showBalances] = useState(false);
+  const [widget, setWidget] = useState<Space>();
   const spacesView = useSpacesView();
   const openVoice = useOpenVoice();
   const [memoryMode, focusMemory] = useState(false);
@@ -104,6 +114,8 @@ export default function Today() {
         : date.toLocaleDateString("en-US", { weekday: "long" });
   function close() {
     audio.stop();
+    setWidget(undefined);
+    showBalances(false);
     if (a.answer || memoryMode) type("");
     focusMemory(false);
     a.respond(null);
@@ -128,6 +140,19 @@ export default function Today() {
     void audio.play(pending);
   }
   const capture = "Ask Genie";
+  function submitRequest() {
+    if (memoryMode) return a.capture(input, "memory");
+    if (budgetSummaryRequest(input)) return showBalances(true);
+    const starter = quickTemplate(input);
+    if (starter)
+      return a.capture(
+        (starter.prompt + "\nAdapt to: " + input).slice(0, 3000),
+        "plan",
+      );
+    const draft = dashboardDraft(input, day);
+    if (draft) return setWidget(draft);
+    return a.capture(input, "auto");
+  }
   return (
     <main className="dashboard" data-spaces={spacesView}>
       <header className="top">
@@ -174,7 +199,7 @@ export default function Today() {
         </Button>
 
         <div className="bar">
-          <Button onClick={voice}>
+          <Button onClick={() => open(capture)}>
             <img src="/star.svg" width="23" alt="" />
             Ask Genie anything…
           </Button>
@@ -235,6 +260,16 @@ export default function Today() {
         <div className="dashTemplates">
           <h2>Quick templates</h2>
           <div>
+            <Button
+              onClick={() => {
+                type("Create a budget tracker");
+                setWidget(dashboardDraft("Create a budget tracker", day));
+                open(capture);
+              }}
+            >
+              <Wallet size={19} />
+              Budget tracker
+            </Button>
             {templates.map((template, i) => {
               const Icon = [
                 BookOpen,
@@ -321,7 +356,16 @@ export default function Today() {
           close={close}
         >
           {panel === capture &&
-            (a.answer ? (
+            (balances ? (
+              <BudgetSummary />
+            ) : widget ? (
+              <>
+                <SpaceCard draft={widget} />
+                <Button onClick={() => setWidget(undefined)}>
+                  Edit request
+                </Button>
+              </>
+            ) : a.answer ? (
               <div className="answer">
                 <p>{a.answer.message}</p>
                 {a.answer.matches.map((entry) => (
@@ -386,7 +430,7 @@ export default function Today() {
                 <p>
                   {memoryMode
                     ? "Search your saved links, notes and PDFs."
-                    : "Ask for a saved detail or tell me what to plan."}
+                    : "Plan your day, create a tracker or add an entry."}
                 </p>
                 <textarea
                   aria-label="Your request"
@@ -394,7 +438,7 @@ export default function Today() {
                   placeholder={
                     memoryMode
                       ? "What’s my GitHub link?"
-                      : "What’s my LinkedIn URL? Or, plan tomorrow…"
+                      : "Try “Create a budget tracker” or “Spent ₹250 on lunch”"
                   }
                   value={input}
                   onChange={(e) => type(e.target.value)}
@@ -420,9 +464,7 @@ export default function Today() {
                 <Button
                   className="action"
                   disabled={a.busy || !input.trim()}
-                  onClick={() =>
-                    a.capture(input, memoryMode ? "memory" : "auto")
-                  }
+                  onClick={submitRequest}
                 >
                   {a.busy ? (
                     <AILoader
@@ -432,12 +474,8 @@ export default function Today() {
                     />
                   ) : memoryMode ? (
                     "Search memory"
-                  ) : /\?|^(show|find|copy|what|give|fetch|where|open|my )/i.test(
-                      input.trim(),
-                    ) ? (
-                    "Ask Genie"
                   ) : (
-                    "Make a plan"
+                    "Ask Genie"
                   )}
                   <ArrowUp size={18} />
                 </Button>

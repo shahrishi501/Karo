@@ -6,7 +6,7 @@ import httpx
 from fastapi import HTTPException
 
 from app.models import Item, Language, Narration, PlanRequest, Suggestions
-from app.prompts.planner import messages
+from app.prompts.planner import messages, milestones
 from app.services.quota import reserve
 
 
@@ -29,6 +29,9 @@ class Sarvam:
             raise HTTPException(502, "Sarvam request failed") from None
 
     async def plan(self, request: PlanRequest) -> list[Item]:
+        dates = milestones(request)
+        if request.period and not dates:
+            raise HTTPException(422, "Period has ended")
         data = await self.post(
             "v1/chat/completions",
             45,
@@ -44,6 +47,13 @@ class Sarvam:
         try:
             content = data["choices"][0]["message"]["content"]
             result = Suggestions.model_validate_json(content)
+            if dates:
+                if len(result.items) != len(dates):
+                    raise HTTPException(422, "Incomplete milestone plan")
+                return [
+                    suggestion.model_copy(update={"day": day}).to_item(request.day)
+                    for day, suggestion in zip(dates, result.items, strict=True)
+                ]
             return [suggestion.to_item(request.day) for suggestion in result.items]
         except (ValueError, KeyError, IndexError, TypeError):
             raise HTTPException(502, "Invalid generated plan") from None

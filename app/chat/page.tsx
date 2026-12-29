@@ -4,6 +4,8 @@ import { GenieVoice } from "@/components/GenieVoice";
 import AILoader from "@/components/smoothui/ai-loader";
 import AIConversation from "@/components/smoothui/ai-conversation";
 import { GmailSearch } from "./components/GmailSearch";
+import { BudgetSummary } from "./components/BudgetSummary";
+import { SpaceCard } from "./components/SpaceCard";
 import { PlanCard } from "@/app/chat/components/PlanCard";
 import Link from "next/link";
 import {
@@ -132,6 +134,8 @@ export default function Chat() {
                       )}
                     </div>
                   ))}
+                  {t.answer.budgetSummary && <BudgetSummary />}
+                  {t.answer.space && <SpaceCard draft={t.answer.space} />}
                   {t.answer.plan && (
                     <PlanCard
                       turn={t}
@@ -139,7 +143,7 @@ export default function Chat() {
                       initialError={t.planError}
                     />
                   )}
-                  {t.answer.private && c.signed && (
+                  {t.answer.private && !t.answer.space && c.signed && (
                     <Link className="manage" href="/memory">
                       Manage memory
                     </Link>
@@ -163,7 +167,24 @@ export default function Chat() {
               </div>
             </>
           )}
-          {c.error && <p role="alert">{c.error}</p>}
+          {c.error && (
+            <div role="alert">
+              {c.error}
+              {!c.signed && (
+                <Button
+                  disabled={c.busy}
+                  onClick={() =>
+                    c.load(
+                      new URLSearchParams(location.search).get("thread") ||
+                        undefined,
+                    )
+                  }
+                >
+                  Retry
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </AIConversation>
       <form

@@ -53,6 +53,7 @@ export function PlanCard({
             <small>
               {new Date(t.day + "T12:00").toLocaleDateString("en-IN", {
                 month: "short",
+                year: turn.answer.period ? "numeric" : undefined,
                 day: "numeric",
               })}{" "}
               · {time(t.start)} · {t.minutes} min

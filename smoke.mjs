@@ -13,7 +13,10 @@ try {
   await page.keyboard.press("Escape");
   await click("Exam prep");
   await click("Try an example");
-  await click("Make a plan");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Ask Genie", exact: true })
+    .click();
   await click("Add to schedule");
   await page.getByLabel("Adjust schedule").click();
   await click("Shift by one hour");

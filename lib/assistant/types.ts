@@ -5,5 +5,10 @@ export type Item = {
   day: string;
   draft?: string;
 };
-export type RequestData = { text: string; day: string; context: Item[] };
-export type Plan = { items: Item[]; local: boolean };
+export type RequestData = {
+  period?: string;
+  text: string;
+  day: string;
+  context: Item[];
+};
+export type Plan = { period?: string | null; items: Item[]; local: boolean };

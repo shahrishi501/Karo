@@ -11,11 +11,16 @@ async function current(signed: boolean) {
 export async function propose(turn: Turn, signed: boolean) {
   const day = dateKey(),
     { tasks } = await current(signed);
+  const { period } = turn.answer;
+  const inPeriod = (date: string) => !period || date.startsWith(period);
+  if (period && period < day.slice(0, period.length))
+    throw Error("That period has ended. Choose a current or future month.");
   const result = await plan({
+    period,
     text: turn.answer.planText ?? turn.question,
     day,
     context: tasks
-      .filter((t) => !t.done && t.day >= day)
+      .filter((t) => !t.done && t.day >= day && inPeriod(t.day))
       .slice(0, 40)
       .map(({ day, title, start, minutes, moves }) => ({
         day,
@@ -26,8 +31,14 @@ export async function propose(turn: Turn, signed: boolean) {
       })),
   });
   const items: Task[] = [];
-  for (const item of result.items)
-    items.push({ ...fit(item, [...tasks, ...items]), id: crypto.randomUUID() });
+  for (const item of result.items) {
+    const slot = fit(item, [...tasks, ...items]);
+    if (!inPeriod(item.day) || !inPeriod(slot.day))
+      throw Error(
+        "A task falls outside the requested period. Try a shorter plan.",
+      );
+    items.push({ ...slot, id: crypto.randomUUID() });
+  }
   if (!items.length)
     throw Error("No schedule found. Try adding a date or duration.");
   items.sort((a, b) => a.day.localeCompare(b.day) || a.start - b.start);

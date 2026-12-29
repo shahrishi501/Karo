@@ -1,3 +1,9 @@
+import { quickTemplate } from "@/constants/templates";
+import {
+  budgetSummaryRequest,
+  dashboardDraft,
+  sensitiveRequest,
+} from "@/lib/templates/model";
 import { gmailSearch } from "@/lib/chat/gmail";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -7,6 +13,8 @@ import type { Memory } from "@/lib/memory/types";
 type Hit = { id: string; excerpt?: string };
 type Answer = {
   reply: string;
+  space?: import("@/lib/templates/model").Space;
+  budgetSummary?: boolean;
   gmailQuery?: string;
   change?: {
     id: string;
@@ -19,6 +27,7 @@ type Answer = {
   added?: string[];
   plan?: boolean;
   planText?: string;
+  period?: string;
 };
 type Row = { id: string; thread: string; question: string; answer: Answer };
 function present(row: Row, records: Memory[]) {
@@ -97,6 +106,7 @@ export async function DELETE(req: Request) {
 const input = z.object({
   text: z.string().trim().min(1).max(3000),
   thread: z.uuid().optional(),
+  day: z.iso.date().optional(),
   spoken: z.enum(["hi-IN", "mr-IN", "en-IN"]).optional(),
 });
 const decision = z.object({
@@ -106,6 +116,10 @@ const decision = z.object({
   pending: z.string().max(80).optional(),
   private: z.boolean().optional(),
   plan: z.boolean().optional(),
+  period: z
+    .string()
+    .regex(/^20\d{2}(-(0[1-9]|1[0-2]))?$/)
+    .optional(),
   planText: z.string().max(3000).optional(),
   hits: z
     .array(z.object({ id: z.uuid(), excerpt: z.string().max(500).optional() }))
@@ -142,7 +156,11 @@ export async function POST(req: Request) {
   const { text, thread } = body.data;
   const owner = await ownerId(),
     sql = sqlClient();
-  const search = gmailSearch(text);
+  const search =
+    gmailSearch(text) ??
+    (budgetSummaryRequest(text)
+      ? { reply: "Your current tracker totals", budgetSummary: true }
+      : undefined);
   if (owner && search) {
     if (thread) {
       const [existing] =
@@ -187,6 +205,40 @@ export async function POST(req: Request) {
     : [[], false, [], []];
   if (owner && thread && !recent.length)
     return json({ error: "Conversation no longer available." }, 404);
+  if (owner) {
+    const previous = recent[0];
+    const starter = !sensitiveRequest(text) && quickTemplate(text);
+    const space =
+      !starter &&
+      dashboardDraft(
+        text,
+        body.data.day ?? new Date().toISOString().slice(0, 10),
+        previous && !previous.answer.private ? previous.question : "",
+      );
+    if (space || starter) {
+      const id = randomUUID(),
+        threadId = thread ?? randomUUID();
+      const answer: Answer = starter
+        ? {
+            reply: "Review the " + starter.title + " template.",
+            plan: true,
+            planText: (
+              starter.prompt +
+              "\nAdapt the example to these instructions: " +
+              text
+            ).slice(0, 3000),
+          }
+        : {
+            reply: "Review this dashboard update.",
+            private: Boolean(space && space.blocks.some((b) => b.items.length)),
+            space: space || undefined,
+          };
+      await sql`INSERT INTO karigar_chats(owner_id,thread_id,turn_id,question,answer) VALUES(${owner},${threadId},${id},${text},${JSON.stringify(answer)}::jsonb)`;
+      return json(
+        present({ id, thread: threadId, question: text, answer }, []),
+      );
+    }
+  }
   const summary = recent
     .slice(4)
     .filter((row) => !row.answer.private)

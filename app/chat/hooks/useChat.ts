@@ -1,5 +1,5 @@
 import { propose } from "@/app/chat/hooks/usePlan";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadChat, sendChat, deleteChat } from "@/lib/chat/api";
 import type { Turn, Thread } from "@/lib/chat/types";
 import { removeMemory } from "@/lib/memory/api";
@@ -17,11 +17,14 @@ export function useChat() {
   function url(id?: string) {
     window.history.replaceState(null, "", id ? "/chat?thread=" + id : "/chat");
   }
+  const loadVersion = useRef(0);
   async function load(id?: string) {
+    const version = ++loadVersion.current;
     wait(true);
     report("");
     try {
       const data = await loadChat(id);
+      if (version !== loadVersion.current) return;
       identify(data.signedIn);
       auto(data.automatic);
       history(data.threads);
@@ -33,13 +36,17 @@ export function useChat() {
       sessionStorage.removeItem("karigar-voice-prefix");
       url(current);
     } catch {
-      report("Couldn’t load chat. Refresh to retry.");
+      if (version === loadVersion.current)
+        report("Couldn’t load chat. Check your connection and retry.");
     } finally {
-      wait(false);
+      if (version === loadVersion.current) wait(false);
     }
   }
   useEffect(() => {
     void load(new URLSearchParams(location.search).get("thread") || undefined);
+    return () => {
+      loadVersion.current++;
+    };
   }, []);
   async function send(message = input, spoken?: string) {
     const text = message.trim();
@@ -62,7 +69,8 @@ export function useChat() {
         }
       }
       set((prev) => [...prev, turn]);
-      if (signed) {
+      if (turn.thread) {
+        identify(true);
         select(turn.thread);
         url(turn.thread);
         history((prev) => [

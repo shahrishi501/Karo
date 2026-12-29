@@ -31,7 +31,7 @@ export function AgendaLoading({
           <CalendarDays className="pageIcon" size={54} strokeWidth={1.65} />
         )}
         {notice ? (
-          <div className="loadFailure" role="alert">
+          <div className="loadFailure sp" role="alert">
             <h1>Couldn’t load {spaces ? "Spaces" : "your agenda"}</h1>
             <p>{notice}</p>
             <button type="button" onClick={() => location.reload()}>

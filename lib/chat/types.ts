@@ -7,11 +7,14 @@ export type Turn = {
   planError?: string;
   answer: {
     reply: string;
+    space?: import("@/lib/templates/model").Space;
+    budgetSummary?: boolean;
     gmailQuery?: string;
     confirmChange?: boolean;
     pending?: string;
     plan?: boolean;
     planText?: string;
+    period?: string;
     items?: import("@/app/today/models/task").Task[];
     approved?: boolean;
     added?: string[];

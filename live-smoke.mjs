@@ -27,7 +27,7 @@ try {
     await p.addInitScript(() => localStorage.setItem("voice-translate", "yes"));
   await p.goto(base + "/today");
   await p.waitForFunction(() => !!navigator.serviceWorker.controller);
-  await p.getByText("Ask Genie anything…").click();
+  await p.getByRole("button", { name: "Voice input", exact: true }).click();
   await p.waitForURL("**/chat*");
   await p.waitForFunction(
     () =>

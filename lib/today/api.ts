@@ -1,11 +1,12 @@
+import { appFetch } from "@/lib/request";
 import type { Agenda } from "@/lib/today/types";
 export async function readAgenda(): Promise<Agenda> {
-  const r = await fetch("/api/today", { cache: "no-store" });
+  const r = await appFetch("/api/today", { cache: "no-store" });
   if (!r.ok) throw Error("Unable to load agenda");
   return r.json();
 }
 export async function writeAgenda(data: Agenda): Promise<number> {
-  const r = await fetch("/api/today", {
+  const r = await appFetch("/api/today", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),

@@ -1,6 +1,6 @@
 "use client";
 import { GenieVoice, useOpenVoice } from "./GenieVoice";
-import Link from "next/link";
+
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { House, MessagesSquare, BookUser, Layers } from "lucide-react";
@@ -41,12 +41,12 @@ export function AppNav() {
           );
           const current =
             (spaces ? "/today#spaces" : path) === href ? "page" : undefined;
-          return href.startsWith("/today") ? (
+          return (
             <a
               key={href}
               aria-current={current}
               href={
-                path === "/today"
+                path === "/today" && href.startsWith("/today")
                   ? href.includes("#")
                     ? "#spaces"
                     : "#today"
@@ -55,10 +55,6 @@ export function AppNav() {
             >
               {content}
             </a>
-          ) : (
-            <Link key={href} aria-current={current} href={href}>
-              {content}
-            </Link>
           );
         })}
       </nav>

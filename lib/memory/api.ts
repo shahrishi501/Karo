@@ -1,3 +1,4 @@
+import { appFetch } from "@/lib/request";
 import type { Memory, Recall } from "@/lib/memory/types";
 export class MemoryError extends Error {
   constructor(
@@ -8,7 +9,10 @@ export class MemoryError extends Error {
   }
 }
 async function request<T>(path = "", init?: RequestInit): Promise<T> {
-  const r = await fetch("/api/memory" + path, { cache: "no-store", ...init });
+  const r = await appFetch("/api/memory" + path, {
+    cache: "no-store",
+    ...init,
+  });
   const data = await r.json();
   if (!r.ok)
     throw new MemoryError(data.error || "Couldn’t access memory.", r.status);

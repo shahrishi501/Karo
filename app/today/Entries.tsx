@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Trash2, Plus } from "lucide-react";
-import { type Block, type Entry, uid } from "@/lib/templates/model";
+import { type Block, type Entry, totals, uid } from "@/lib/templates/model";
 import { dateKey, shift } from "./models/task";
 export function Stats({ block }: { block: Block }) {
   const dates = new Set(
@@ -69,12 +69,16 @@ export function Entries({
   const daily = k === "Habit Tracker" || k === "Routine",
     goal = k === "Goal Tracker",
     board = k === "Kanban Board";
+  const money = k === "Transaction Tracker";
+  const { income, expenses, balance } = totals(money ? b.items : []);
+  const amount = (n: number) =>
+    n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const label = goal
     ? "Target"
     : k === "Time Tracker"
       ? "Minutes"
       : k === "Transaction Tracker"
-        ? "Amount (+ income, − expense)"
+        ? "Amount"
         : "Value";
   const ordered = ["Countdown", "Timeline", "Planner"].includes(k)
     ? [...b.items].sort((a, c) => a.day.localeCompare(c.day))
@@ -160,7 +164,23 @@ export function Entries({
           {b.items.filter(done).length} of {b.items.length} complete
         </p>
       )}
-      {number && !goal && b.items.length > 0 && (
+      {money && (
+        <dl className="budgetSummary">
+          <div>
+            <dt>Income</dt>
+            <dd>{amount(income)}</dd>
+          </div>
+          <div>
+            <dt>Expenses</dt>
+            <dd>{amount(expenses)}</dd>
+          </div>
+          <div>
+            <dt>Balance</dt>
+            <dd>{amount(balance)}</dd>
+          </div>
+        </dl>
+      )}
+      {number && !goal && !money && b.items.length > 0 && (
         <p>
           {k === "Numerical Tracker" ? "Latest" : "Total"}{" "}
           <strong>
@@ -183,7 +203,9 @@ export function Entries({
           const item = {
             id: uid(),
             title,
-            value: Number(data.get("value")),
+            value:
+              Number(data.get("value")) *
+              (money && data.get("direction") === "expense" ? -1 : 1),
             day,
             stage: 0,
             checks: [],
@@ -211,12 +233,18 @@ export function Entries({
             placeholder={daily ? "Activity" : "Add an item"}
           />
         )}
+        {money && (
+          <select name="direction" aria-label="Transaction type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        )}
         {number && (
           <input
             name="value"
             type="number"
-            step="any"
-            min={goal || k === "Time Tracker" ? 0.01 : undefined}
+            step={money ? "0.01" : "any"}
+            min={money || goal || k === "Time Tracker" ? 0.01 : undefined}
             required
             placeholder={label}
             aria-label={label}

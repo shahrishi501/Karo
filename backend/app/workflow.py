@@ -8,6 +8,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.models import Plan, PlanRequest
 from app.services.conversation import PRIVATE, Chat, converse, extract, generate_reply
+from app.services.periods import period_plan
 from app.services.policy import TRANSLATE, quick
 from app.services.sarvam import Sarvam
 
@@ -45,6 +46,8 @@ def route(state: State):
         r"\b(don['’]?t|do not|never) (save|remember|store)\b", text, re.IGNORECASE
     ):
         return {"route": "memory"}
+    if proposal := period_plan(req):
+        return {"route": "review", "result": proposal}
     parts = [part.strip() for part in SPLIT.split(text) if part.strip()]
     personal = [p for p in parts if extract(p)]
     actions = [p for p in parts if p not in personal]
@@ -95,8 +98,13 @@ async def schedule(state: State):
     provider = state["provider"]
     if not provider:
         raise HTTPException(503, "Planning unavailable")
+    # Today can call /plan directly without a preceding chat turn.
+    if not req.period:
+        proposal = period_plan(Chat(question=req.text, records=[]), req.day)
+        if proposal:
+            req = req.model_copy(update={"period": proposal["period"]})
     items = await provider.plan(req)
-    return {"result": Plan(items=items, local=not provider)}
+    return {"result": Plan(items=items, local=not provider, period=req.period)}
 
 
 def review(state: State):
@@ -121,7 +129,7 @@ for name, tool in TOOLS.items():
     graph.add_node(name, tool)
     if name != "memory":
         graph.add_edge(name, "review")
-graph.add_conditional_edges("classify", lambda s: s["route"], list(TOOLS))
+graph.add_conditional_edges("classify", lambda s: s["route"], [*TOOLS, "review"])
 graph.add_conditional_edges(
     "memory", lambda s: "review" if "result" in s else "respond", ["review", "respond"]
 )
