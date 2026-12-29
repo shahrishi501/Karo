@@ -1,0 +1,146 @@
+.memoryPage {
+  max-width: 700px;
+  margin: auto;
+  padding: 8px var(--pad) calc(48px + env(safe-area-inset-bottom));
+}
+.memoryPage header {
+  margin-bottom: 24px;
+}
+.memoryPage a,
+.memoryLink,
+.memoryRow a,
+.answer a {
+  color: var(--blue);
+  text-decoration: none;
+}
+.memoryPage header a,
+.memoryLink,
+.memoryPage button,
+.memoryAsk,
+.memoryTools a,
+.answer > a,
+.memoryLogin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.memoryPage h1 {
+  margin: 12px 0;
+}
+.memoryPage p,
+.answer p,
+.memoryPage small {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.memoryPage small {
+  display: block;
+}
+.memoryShortcuts,
+.memoryTools,
+.memoryNav,
+.memorySearch {
+  display: flex;
+  align-items: center;
+}
+.memoryShortcuts {
+  margin: 24px 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.memoryShortcuts button,
+.memorySearch {
+  border: 1px solid var(--edge);
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.memorySearch input {
+  border: none;
+  width: 100%;
+  min-height: 46px;
+}
+.memoryRow {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.memoryRow > svg {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.memoryRow strong,
+.memoryRow a,
+.savedText,
+.memoryRow blockquote {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.memoryRow strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.memoryRow blockquote {
+  margin: 12px 0;
+  border-left: 2px solid var(--brand);
+  padding-left: 10px;
+}
+.memoryTools {
+  flex-wrap: wrap;
+  max-width: 88px;
+  justify-content: flex-end;
+}
+.memoryTools > * {
+  width: 44px;
+  min-height: 44px;
+}
+.memoryForm label {
+  display: block;
+  margin: 16px 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.memoryForm input,
+.memoryForm textarea,
+.memoryForm select {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  min-height: 46px;
+  font-weight: 400;
+}
+.memoryPage [role="alert"] {
+  color: var(--alert);
+}
+.memoryAsk {
+  margin-top: 24px;
+}
+.memoryNav {
+  gap: 8px;
+}
+.memoryLink {
+  font-size: 14px;
+}
+@media (max-width: 380px) {
+  .memoryLink span {
+    display: none;
+  }
+  .memoryLink {
+    width: 44px;
+  }
+  .memoryNav {
+    gap: 0;
+  }
+  .memoryTools {
+    max-width: 44px;
+  }
+}

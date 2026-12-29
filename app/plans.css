@@ -1,0 +1,86 @@
+.planCard {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 8px 0;
+  padding: 14px;
+  line-height: 1.4;
+}
+.planCard strong,
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.planCard strong {
+  padding-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+.planCard strong svg {
+  color: var(--brand);
+}
+.slot {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  padding: 11px 0;
+}
+.slot small,
+.slot summary {
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.slot b {
+  display: block;
+  font-size: 15px;
+  margin-top: 3px;
+}
+.slot details {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+.planCard .action,
+.entryForm .action {
+  color: var(--paper);
+  margin: 8px 0 0;
+}
+.entryForm {
+  display: grid;
+  gap: 13px;
+  margin-top: 16px;
+}
+.entryForm label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.entryForm input,
+.entryForm textarea,
+.entryForm select {
+  color: var(--ink);
+  background: var(--paper);
+  width: 100%;
+  font-size: 16px;
+  min-height: 44px;
+  font-weight: 400;
+}
+.entryForm textarea {
+  min-height: 88px;
+}
+.entryForm button {
+  min-height: 44px;
+}
+.task[id] {
+  scroll-margin: 100px;
+}
+.turns > div:last-child {
+  scroll-margin-bottom: calc(var(--tabs) + 174px);
+}
+.task.justAdded {
+  background: var(--pane);
+  border-radius: 8px;
+  box-shadow: 0 0 0 5px var(--pane);
+}

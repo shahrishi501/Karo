@@ -1,0 +1,472 @@
+/* Hallmark v2 | Karo | product demo, template library and voice features */
+/* Critique: use working requests and real controls to show the product. */
+:root {
+  --gold: #ffbc20;
+  --study: #9b4903;
+  --personal: #087254;
+  --cloud: #f7f8fe;
+}
+.welcome nav,
+.endlinks {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.welcome nav a:not(.login),
+.endlinks a:not(.wordmark) {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pitch h1 span {
+  position: relative;
+  white-space: nowrap;
+}
+.pitch h1 svg {
+  position: absolute;
+  bottom: -10%;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+  stroke: var(--gold);
+  stroke-linecap: round;
+  fill: none;
+  stroke-width: 6px;
+}
+.pitch p {
+  margin-top: 32px;
+}
+.welcome h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+  font-weight: 800;
+}
+.demo,
+.features,
+.library {
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
+}
+.demo h2 {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.example {
+  min-height: 184px;
+  align-items: start;
+}
+.example > div:first-child {
+  background: var(--cloud);
+  padding: 24px;
+  border-radius: 24px 24px 4px 24px;
+}
+.example > div:first-child p {
+  font-size: 18px;
+}
+.shift,
+.hint {
+  color: var(--blue);
+  font-weight: 650;
+  font-size: 14px;
+  min-height: 44px;
+}
+.hint {
+  display: block;
+  margin-top: 16px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.shift svg {
+  color: inherit;
+}
+.library > p,
+.features p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 12px 0 24px;
+}
+.filters {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.filters button {
+  font-weight: 600;
+  min-height: 48px;
+  color: var(--muted);
+  position: relative;
+  padding: 0 4px;
+}
+.filters button[aria-pressed="true"] {
+  color: var(--brand);
+}
+.filters button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: currentColor;
+}
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.welcome .template {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+.template strong {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.template span span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.template svg:first-child {
+  color: var(--brand);
+}
+.template[data-group="Study"] svg:first-child {
+  color: var(--study);
+}
+.template[data-group="Personal"] svg:first-child {
+  color: var(--personal);
+}
+.template svg:last-child {
+  color: var(--muted);
+  margin-top: 4px;
+}
+.features {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 48px;
+  border: none;
+}
+.features summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  padding: 20px 0;
+  cursor: pointer;
+  font-weight: 650;
+}
+.features summary::-webkit-details-marker {
+  display: none;
+}
+.features summary svg {
+  flex: none;
+}
+.features summary svg:last-child {
+  margin-left: auto;
+}
+.features details {
+  border-bottom: 1px solid var(--line);
+}
+.features details[open] summary {
+  color: var(--blue);
+}
+.features details[open] svg:last-child {
+  transform: rotate(45deg);
+}
+.features p {
+  margin: 0 28px 24px 32px;
+}
+.closing {
+  background: var(--tint);
+  border-radius: 24px;
+  text-align: center;
+  padding: 52px 20px;
+}
+.closing h2 {
+  margin: 12px 0 24px;
+}
+.endlinks {
+  padding-top: 32px;
+}
+.endlinks .wordmark {
+  margin-right: auto;
+}
+@media (max-width: 920px) {
+  .catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .features {
+    display: block;
+  }
+  .features h2 {
+    margin-bottom: 16px;
+  }
+  .demo,
+  .features,
+  .library {
+    padding: 40px 0;
+  }
+  .features {
+    padding-top: 12px;
+  }
+  .catalog {
+    display: block;
+  }
+  .welcome .template {
+    padding: 16px 0;
+  }
+  .template span span {
+    -webkit-line-clamp: 2;
+    margin-top: 4px;
+  }
+  .welcome nav,
+  .endlinks,
+  .filters {
+    gap: 12px;
+  }
+  .welcome nav a:first-child {
+    display: none;
+  }
+  .login {
+    padding: 0 12px;
+  }
+  .welcome .wordmark {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .demo h2 {
+    margin-bottom: 20px;
+  }
+  .example {
+    gap: 24px;
+    margin-top: 24px;
+    min-height: 316px;
+  }
+  .example > div:first-child {
+    padding: 16px;
+  }
+  .example > div:first-child p {
+    font-size: 16px;
+  }
+  .endlinks .wordmark {
+    font-size: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .filters {
+    gap: 8px;
+  }
+  .filters button {
+    font-size: 14px;
+  }
+  .welcome nav a:nth-child(2) {
+    display: none;
+  }
+  .endlinks {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .pitch h1 path {
+    stroke-dasharray: 1;
+    animation: pen 0.65s 0.25s ease-out backwards;
+  }
+  @keyframes pen {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .hero .scene {
+    animation: settle 0.55s cubic-bezier(0.17, 0.78, 0.22, 1);
+  }
+  @keyframes settle {
+    from {
+      opacity: 0.4;
+      transform: translateY(14px);
+    }
+  }
+  .template svg,
+  .features summary svg,
+  .wordmark img {
+    transition: transform 0.22s;
+  }
+  .template:hover svg:last-child,
+  .template:focus-visible svg:last-child {
+    transform: translate(3px, -3px);
+    color: var(--brand);
+  }
+  .catalog,
+  .features details[open] p,
+  .line {
+    animation: arrive 0.28s ease-out backwards;
+  }
+  .line:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .line:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .filters button[aria-pressed="true"]:after {
+    animation: mark 0.2s ease-out;
+  }
+  @keyframes mark {
+    from {
+      transform: scaleX(0.1);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .closing img {
+      animation: turn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    @keyframes turn {
+      from {
+        transform: rotate(-90deg);
+      }
+      to {
+        transform: rotate(0);
+      }
+    }
+  }
+}
+.welcome h2 {
+  text-wrap: balance;
+}
+.welcome a:active,
+.features summary:active {
+  opacity: 0.76;
+}
+.filters button {
+  min-width: 44px;
+}
+.welcome .pitch p {
+  text-wrap: pretty;
+}
+.welcome :is(a, button, summary, .line, .line time, .hint, .template strong) {
+  font-weight: 600;
+}
+.welcome :is(.hero h1, .wordmark, h2) {
+  font-weight: 800;
+}
+.welcome .template span span,
+.welcome .example > div:first-child p {
+  font-weight: 400;
+}
+@media (max-width: 360px) {
+  .filters {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .filters button {
+    padding: 0 2px;
+  }
+}
+.welcome .voiceDemo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.voiceDemo span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.voiceDemo i {
+  background: currentColor;
+  width: 3px;
+  border-radius: 4px;
+}
+.welcome button.template {
+  text-align: left;
+  white-space: normal;
+  height: auto;
+}
+.welcome button.template[aria-pressed="true"] {
+  background: var(--cloud);
+}
+#sample-plan {
+  padding: 24px;
+  background: var(--cloud);
+  border-radius: 22px;
+  margin-top: 20px;
+}
+#sample-plan p {
+  margin: 12px 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#sample-plan a {
+  color: var(--blue);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .running .voiceDemo i {
+    animation: waveDemo 0.45s alternate infinite;
+  }
+  .running > div:first-child p {
+    animation: demoWords 2s ease-out both;
+  }
+  .running > div:nth-child(2) {
+    animation: demoResult 0.45s 2s both;
+  }
+  .running .line,
+  #sample-plan p {
+    animation: demoResult 0.4s both;
+  }
+  .running .line:nth-child(1) {
+    animation-delay: 2.3s;
+  }
+  .running .line:nth-child(2) {
+    animation-delay: 2.7s;
+  }
+  .running .line:nth-child(3) {
+    animation-delay: 3.1s;
+  }
+  @keyframes waveDemo {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes demoWords {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes demoResult {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

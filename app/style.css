@@ -1,0 +1,473 @@
+/* Hallmark v2.0.0 | scope: app | theme: Notion by request | signature: inline draft review | Karo */
+/* Critique: remove repeated category tiles and let the task names lead. */
+/* Hallmark · waive 80 · existing Karo mountain artwork in a single cover · Karo keeps its familiar landscape as the workspace page cover */
+/* Hallmark · dismissed F18 · The shadcn button slot is a date control sized to its text, not an image placeholder. */
+@import "./tokens.css";
+:root {
+  --paper: #fefefd;
+  --ink: #292927;
+  --muted: #686763;
+  --soft: #f6f6f4;
+  --line: #e9e9e7;
+  --edge: #dadad7;
+  --blue: #245abd;
+  --check: #3783cc;
+  --clear: transparent;
+  --shadow: #19191916;
+  --veil: #16171550;
+  --face: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --measure: 700px;
+  --pad: 24px;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  overflow-x: clip;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 var(--face);
+  padding-top: env(safe-area-inset-top);
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+  font-weight: 700;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--clear);
+  border: none;
+}
+button,
+header,
+.crumb,
+.bar,
+.review,
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+button {
+  padding: 0;
+  cursor: pointer;
+  font-size: 15px;
+  min-height: 40px;
+  border-radius: 6px;
+  justify-content: center;
+  transition:
+    background-color 130ms,
+    opacity 130ms;
+}
+button:active {
+  opacity: 0.65;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  button:hover,
+  .task:hover {
+    background: var(--soft);
+  }
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.top,
+.cover {
+  max-width: 1120px;
+  margin: auto;
+}
+header {
+  justify-content: space-between;
+}
+.top {
+  padding: 4px 16px 4px var(--pad);
+  font-weight: 550;
+  font-size: 14px;
+}
+.crumb svg,
+.crumb span,
+.date,
+small,
+.agenda button,
+.when,
+.bar button:first-child {
+  color: var(--muted);
+}
+.crumb span {
+  font-weight: 400;
+}
+.icon {
+  width: 40px;
+  flex-shrink: 0;
+}
+.cover {
+  height: clamp(106px, 29vw, 186px);
+  overflow: clip;
+}
+.hills {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.65);
+}
+.document,
+footer {
+  max-width: var(--measure);
+  margin: auto;
+  padding: 0 var(--pad) 124px;
+}
+.pageIcon {
+  display: block;
+  position: relative;
+  margin: -28px 0 12px;
+  background: var(--paper);
+  border-radius: 11px;
+  padding: 4px;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+}
+.date {
+  font-size: 14px;
+  min-height: 34px;
+}
+article {
+  background: var(--soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 12px 0 20px;
+  padding: 12px 12px 12px 4px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+article p {
+  padding-top: 4px;
+}
+article strong {
+  font-weight: 600;
+}
+.listen {
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.agenda {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+.agenda small {
+  margin-right: auto;
+  font-size: 13px;
+}
+.agenda button {
+  margin-right: -12px;
+}
+.task {
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+}
+.checkbox {
+  width: 44px;
+  min-height: 44px;
+  margin: 8px 0 0 -12px;
+  position: relative;
+  flex-shrink: 0;
+}
+.checkbox:before {
+  content: "";
+  border: 1.6px solid var(--muted);
+  border-radius: 4px;
+  width: 16px;
+  height: 16px;
+}
+.checkbox[data-state="checked"]:before {
+  background: var(--check);
+  border-color: var(--check);
+}
+.indicator {
+  position: absolute;
+  color: var(--paper);
+  animation: check 140ms ease-out;
+}
+.indicator svg {
+  stroke-width: 3;
+}
+@keyframes check {
+  from {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+}
+.details {
+  flex: 1;
+  text-align: left;
+  justify-content: space-between;
+  padding: 12px 0;
+  min-height: 56px;
+  font-size: 16px;
+}
+.title {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.done .title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.review {
+  font-size: 13px;
+  color: var(--blue);
+  gap: 4px;
+  margin-top: 4px;
+}
+.when {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  flex-shrink: 0;
+  line-height: 1.25;
+}
+.when small {
+  font-size: 12px;
+}
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px var(--pad) calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(var(--clear), var(--paper) 30%);
+  pointer-events: none;
+}
+.bar {
+  pointer-events: auto;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 4px 19px var(--shadow);
+  padding: 8px 8px 8px 16px;
+}
+.bar button:first-child {
+  flex: 1;
+  justify-content: start;
+  gap: 12px;
+}
+.mic {
+  width: 40px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 10px;
+}
+.mic:hover,
+.action:hover {
+  background: var(--muted);
+}
+dialog {
+  width: min(100%, 510px);
+  border: none;
+  border-radius: 14px;
+  padding: 0;
+  color: inherit;
+  background: var(--paper);
+  max-height: 88dvh;
+}
+dialog::backdrop {
+  background: var(--veil);
+}
+section {
+  padding: 24px;
+}
+section p {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+section header button {
+  min-width: 40px;
+}
+textarea,
+input,
+select {
+  border-radius: 7px;
+  border: 1px solid var(--edge);
+  padding: 8px;
+  min-width: 0;
+}
+textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+}
+.action {
+  background: var(--ink);
+  color: var(--paper);
+  margin: 16px 0;
+  width: 100%;
+}
+@media (max-width: 560px) {
+  dialog {
+    margin: auto auto 0;
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+  }
+  section {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 365px) {
+  :root {
+    --pad: 16px;
+  }
+  section {
+    padding-inline: 16px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+}
+@media (min-width: 750px) {
+  h1 {
+    font-size: 36px;
+  }
+  .cover {
+    height: 220px;
+  }
+  .hills {
+    transform: translateY(0);
+    transform-origin: 65% 50%;
+  }
+  article p {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    white-space: pre-wrap;
+  }
+  .listen {
+    margin-left: 16px;
+  }
+  article p {
+    display: block;
+  }
+  .listen {
+    display: inline-flex;
+  }
+  .pageIcon {
+    width: 66px;
+    height: 66px;
+    margin-top: -32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.account input {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.account {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.syncNotice {
+  padding: 12px;
+  background: var(--soft);
+}
+.voiceStudio {
+  text-align: center;
+}
+.voiceStudio img {
+  display: block;
+  margin: auto;
+  width: min(210px, 52vw);
+  height: auto;
+}
+.voiceStudio h3 {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+.voiceStudio p {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 330px;
+  margin: 12px auto 20px;
+}
+.voiceStudio button {
+  margin-inline: auto;
+}
+.voiceStudio .action {
+  background: var(--brand);
+  min-height: 52px;
+  border-radius: 14px;
+}
+.voiceStudio audio {
+  width: 100%;
+  display: block;
+  margin: 16px 0;
+}
+.voiceStudio [role="alert"] {
+  color: var(--alert);
+}
+.pulse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 0;
+}
+.pulse i {
+  height: 36px;
+  width: 4px;
+  background: var(--brand);
+  border-radius: 8px;
+  animation: wave 0.84s ease-in-out infinite alternate;
+}
+.pulse time {
+  margin-left: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes wave {
+  from {
+    transform: scaleY(0.16);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

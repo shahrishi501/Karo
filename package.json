@@ -1,0 +1,53 @@
+{
+  "name": "karo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test:backend && npm run test:landing",
+    "build": "next build --webpack",
+    "dev": "next dev",
+    "start": "next start",
+    "test:neon": "node --env-file=.env neon-smoke.mjs",
+    "db:apply": "node --env-file=.env migrations/apply.mjs",
+    "test:landing": "node --experimental-strip-types landing-smoke.mjs",
+    "preview": "next start -H 127.0.0.1 -p 3138",
+    "test:voice": "node voice-smoke.mjs",
+    "backend": "WEBSOCKETS_MAX_LINE_LENGTH=32768 uv run --directory backend --frozen uvicorn app.main:app --host 127.0.0.1 --port 8000",
+    "test:backend": "uv run --directory backend --frozen python -m pytest -q",
+    "test:memory": "node memory-smoke.mjs",
+    "test:chat": "node chat-smoke.mjs",
+    "usage": "uv run --directory backend --frozen python -m app.usage",
+    "test:voice-handshake": "node voice-handshake.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@neon/auth": "^0.9.0",
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1",
+    "@neondatabase/serverless": "^1.2.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "radix-ui": "^1.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "typescript": "^7.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "puppeteer-core": "^26.3.0"
+  }
+}

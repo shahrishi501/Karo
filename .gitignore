@@ -1,0 +1,13 @@
+node_modules
+.next
+.env*
+!.env.example
+next-env.d.ts
+.neon
+
+.venv/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+
+.ruff_cache/
