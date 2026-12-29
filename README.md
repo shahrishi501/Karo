@@ -8,18 +8,20 @@ Tell **Genie** what you need to do, review the proposed schedule, then work thro
 
 ## Install Karo on your phone
 
-Open the **HTTPS app link** provided with the hackathon submission on your phone.
+[Open Karo](https://karo-genie.vercel.app/) on your phone.
 
 - **iPhone** — In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**.
 - **Android** — In Chrome, tap **⋮ → Add to Home screen → Install**.
 
 Open **Karo** from your home screen. Stay online and allow microphone access if you want to try voice input.
 
-## Judge sign-in
+## Get started
 
-Choose **Sign in** with email and use `karo-judges-82242d@example.com` and the password shared privately by the team. If prompted, choose **Skip setup**. Open **Genie**, speak or type a request, review the proposed plan and tap **Approve plan**. Find your tasks in **Today**.
+Choose **Get started** to create your own account or **Sign in** if you already have one. If prompted, choose **Skip setup**. Open **Genie**, speak or type a request, review the proposed plan and tap **Approve plan**. Find your tasks in **Today**.
 
-This account is shared. Use fictional data. Live Gmail, Calendar and Sheets calls require a separately approved Google test account. Judges can see a simulated Gmail search in the walkthrough.
+## Google tools (MCP)
+
+You can use Karo without connecting Google Workspace. During testing, only approved Google accounts can authorize live tool calls to Gmail, Calendar and Sheets. The walkthrough shows a simulated Gmail search.
 
 ## Run locally
 
@@ -45,6 +47,6 @@ Generate the cookie secret and shared service token separately with `openssl ran
 | Backend | `npm run backend` | [Service health](http://127.0.0.1:8000/health) |
 | Frontend | `npm run dev` | [Open Karo](http://localhost:3000) |
 
-On a phone, use a trusted HTTPS deployment. The localhost links above work on the computer running Karo. The judge account works only with the team's Neon Auth project. For a separate local project, choose **Get started** to create an account.
+On a phone, use a trusted HTTPS deployment. The localhost links above work on the computer running Karo.
 
 [Development and testing](docs/development.md)
